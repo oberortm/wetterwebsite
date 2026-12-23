@@ -9,9 +9,9 @@
   };
   window.savedTheme = function () {
     try {
-      return JSON.parse(localStorage.getItem("wetter")).theme || "system";
+      return JSON.parse(localStorage.getItem("wetter")).theme || "light";
     } catch {
-      return "system";
+      return "light";
     }
   };
   applyTheme(savedTheme());
