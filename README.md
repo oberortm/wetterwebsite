@@ -7,9 +7,11 @@ Statische Website ohne Build-Schritt: `index.html` öffnen oder den Ordner auf e
 - `js/icons.js` eigene Icons
 - `js/theme.js` Farbschema
 
+Die Seite läuft über GitHub Pages aus dem Branch `main`.
+
 ## Vor der Veröffentlichung
 
-In `impressum.html` und `datenschutz.html` die gelb markierten Stellen ausfüllen (Name, Wohnort, E-Mail, Hosting-Anbieter).
+In `impressum.html` und `datenschutz.html` die gelb markierten Stellen ausfüllen (Name, Wohnort, E-Mail).
 
 ## Lizenzen
 
