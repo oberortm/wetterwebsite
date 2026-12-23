@@ -176,6 +176,29 @@ details p { padding-bottom: 14px; font-size: var(--t-note); font-weight: 400; }
 .frame-settings .icon { width: 24px; margin-left: 4px; }
 .bubble { margin-left: auto; padding: 3px 9px; border: 1px solid var(--faint); border-radius: 9px; font-size: var(--t-note); }
 
+/* Radarkarte */
+.radar .frame { margin-top: 43px; }
+.radar canvas, .radar svg { position: absolute; inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); }
+.radar svg { overflow: hidden; fill: none; stroke: var(--fg); stroke-linejoin: round; }
+.radar .country { stroke-width: 0.75; }
+.radar .state { stroke-width: 0.4; opacity: 0.55; }
+.radar .lake { stroke: none; fill: var(--faint); }
+.radar svg circle { fill: var(--fg); stroke: none; }
+.radar svg .here { stroke: var(--bg); stroke-width: 0.9; }
+.radar text { fill: var(--fg); stroke: var(--bg); stroke-width: 1.4; paint-order: stroke; font-size: 5.6px; text-anchor: middle; letter-spacing: 0; }
+.radar .frame-date { min-height: 22px; }
+.radar-time { position: relative; height: 48px; margin: 20px 10px 0; }
+.radar-time input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.radar-time:focus-within:has(:focus-visible) { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 4px; }
+.radar-ticks { display: flex; justify-content: space-between; align-items: center; height: 100%; padding: 0 5px; }
+.radar-ticks i { width: 6px; height: 23px; border-radius: 3px; background: var(--faint); }
+.radar-ticks .on { background: var(--fg); }
+.radar-now { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 18px; border-bottom: 2px solid; padding-bottom: 14px; font-weight: 600; }
+.radar-now button { min-height: 44px; padding: 0 2px; text-decoration: underline; text-underline-offset: 4px; }
+.radar-legend { display: flex; justify-content: space-between; gap: 6px; font-size: var(--t-small); line-height: 16px; color: var(--muted); }
+.radar-legend i { display: block; height: 4px; margin-bottom: 8px; border-radius: 2px; }
+.radar-legend li { flex: 1 1 auto; }
+
 /* Menü */
 [data-route="menu"] main { padding-inline: var(--side-settings); }
 .menu { min-height: 100dvh; display: grid; align-content: center; padding-top: 233px; padding-bottom: 0; margin-bottom: -110px; }
