@@ -528,6 +528,7 @@ function bindPlaces(root) {
 const emptyPage = (text) => `<section class="empty">${placeTitle()}<p>${text}</p></section>`;
 const errorText = (err) =>
   !navigator.onLine ? "Du bist offline. Sobald du wieder Internet hast, versuche es noch einmal."
+  : err.message === "HTTP 429" ? "Open-Meteo bekommt gerade zu viele Anfragen aus deinem Netz. Versuche es später noch einmal."
   : err.name === "TimeoutError" ? "Open-Meteo antwortet gerade nicht. Versuche es in ein paar Minuten noch einmal."
   : "Die Daten konnten nicht geladen werden. Versuche es noch einmal.";
 
