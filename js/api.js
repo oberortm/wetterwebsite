@@ -1,4 +1,4 @@
-// Alle Abrufe gehen direkt vom Browser zu Open-Meteo. Es gibt keinen Schlüssel.
+// Alle Abrufe gehen direkt vom Browser zu Open-Meteo und GeoSphere Austria. Es gibt keinen Schlüssel.
 const CACHE_MINUTES = 10;
 const cache = new Map();
 
@@ -24,6 +24,7 @@ const api = {
       timezone: "auto",
       forecast_days: 7,
       wind_speed_unit: "ms",
+      models: modelOf(place),
       current:
         "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m,is_day",
       hourly:
@@ -42,6 +43,10 @@ const api = {
         "european_aqi,european_aqi_pm2_5,european_aqi_pm10,european_aqi_nitrogen_dioxide,european_aqi_ozone,european_aqi_sulphur_dioxide,carbon_monoxide,nitrogen_dioxide,ozone,pm10,pm2_5,sulphur_dioxide,alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen",
     });
     return cached(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}`);
+  },
+  warnings(place) {
+    const q = new URLSearchParams({ lon: place.lon, lat: place.lat, lang: "de" });
+    return cached(`https://warnungen.zamg.at/wsapp/api/getWarningsForCoords?${q}`);
   },
   async search(name) {
     const q = new URLSearchParams({ name, count: 8, language: "de" });
