@@ -132,14 +132,13 @@ main { max-width: 402px; margin: 0 auto; padding: 0 var(--side) 110px; }
 /* Kleidung */
 .clothes-top { text-align: center; }
 .clothes-top .place { --top: 148px; }
-.huge { width: 158px; height: 158px; margin-top: 143px; stroke-width: 0.95; display: block; margin-inline: auto; }
+.huge { width: 158px; height: 158px; stroke-width: 0.95; display: block; margin-inline: auto; }
 .clothes-top .condition { margin-top: 45px; }
 .tight { padding: 60px 0 25px; }
 .tight.last { padding: 20px 0 14px; border: 0; }
 .tight .row { padding: 7.2px 0; align-items: center; }
 .wrap { display: block; max-width: 184px; text-align: left; line-height: 21px; }
 .fabrics { display: flex; gap: 9px; }
-.fabrics > span { display: block; }
 .fabrics .icon { display: block; width: 26px; height: 26px; stroke-width: 2.3; }
 .six { display: grid; grid-template-columns: repeat(6, 1fr); margin: 0 -8px; padding: 20px 0 22px; }
 .six li { display: grid; justify-items: center; gap: 8px; }
@@ -150,7 +149,8 @@ main { max-width: 402px; margin: 0 auto; padding: 0 var(--side) 110px; }
 /* Warnungen */
 .warnings { text-align: center; }
 .warnings .place { --top: 137px; }
-.warnings .icon { width: 28px; height: 28px; display: block; margin: 74px auto 0; }
+.warnings .icon { width: 28px; height: 28px; }
+.warnings .info { margin-top: 74px; }
 .warn-count { font-size: var(--t-count); font-weight: 300; line-height: 72px; margin-top: 80px; color: var(--muted); }
 .warn-count.some { color: var(--fg); }
 .warn-word { margin-top: 8px; }
@@ -198,6 +198,20 @@ details p { padding-bottom: 14px; font-size: var(--t-note); font-weight: 400; }
 .radar-legend { display: flex; justify-content: space-between; gap: 6px; font-size: var(--t-small); line-height: 16px; color: var(--muted); }
 .radar-legend i { display: block; height: 4px; margin-bottom: 8px; border-radius: 2px; }
 .radar-legend li { flex: 1 1 auto; }
+
+/* Infos zu Symbolen */
+.info { position: relative; display: block; color: inherit; }
+.info::after { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; translate: -50% -50%; }
+.info .icon { display: block; }
+.fabrics .info::after { width: 35px; }
+.clothes-top .info { margin-top: 143px; }
+.clothes-top .info, .warnings .info, .hero .info { margin-inline: auto; }
+.bars .info, .radar-legend .info { width: 100%; text-align: inherit; line-height: inherit; }
+.popup { position: absolute; inset: auto; width: max-content; max-width: min(270px, 100vw - 24px); margin: 0; padding: 14px 16px; border: 1px solid var(--faint); border-radius: 12px; background: var(--bg); color: var(--fg); box-shadow: 0 4px 20px rgb(0 0 0 / 0.14); font-size: var(--t-note); line-height: 21px; outline: none; }
+.popup b { display: block; font-size: var(--t-body); font-weight: 600; }
+.popup p { margin-top: 5px; color: var(--muted); }
+.popup:popover-open { animation: pop 0.14s ease-out; }
+@keyframes pop { from { opacity: 0; transform: translateY(-4px); } }
 
 /* Menü */
 [data-route="menu"] main { padding-inline: var(--side-settings); }

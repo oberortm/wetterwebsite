@@ -110,6 +110,12 @@ const CREDIT_WEATHER = `<p class="credit"><a href="https://open-meteo.com/">Wett
 const CREDIT_AIR = `<p class="credit"><a href="https://ads.atmosphere.copernicus.eu/">Copernicus Atmosphere Monitoring Service</a><small>CAMS ENSEMBLE über <a href="https://open-meteo.com/">Open-Meteo.com</a>, ${LICENSE}, umgerechnet</small></p>`;
 const CREDIT_WARN = `<p class="credit"><a href="https://warnungen.zamg.at/">GeoSphere Austria</a><small>${LICENSE}</small></p>`;
 const percent = (v) => (has(v) ? `${v}<small>%</small>` : "–");
+const longDay = (iso) => fmt(iso, { weekday: "long" });
+const hourInfo = (h, i) => [
+  `Temperatur ${deg(h.temperature_2m[i])}, gefühlt ${deg(h.apparent_temperature[i])}`,
+  has(h.precipitation_probability[i]) && `Niederschlag zu ${h.precipitation_probability[i]}% wahrscheinlich`,
+  has(h.relative_humidity_2m?.[i]) && `Luftfeuchte ${h.relative_humidity_2m[i]}%`,
+];
 
 /* ---------- Vorhersage ---------- */
 function forecastPage(data) {
@@ -136,7 +142,7 @@ function hoursList(data) {
     .map((time, n) => {
       const i = start + n;
       const w = weather(h.weather_code[i], h.is_day[i]);
-      return `<li><span>${clock(time, true)}</span>${icon(w.icon)}<span class="sr">${w.text}, Niederschlag</span><b>${percent(h.precipitation_probability[i])}</b></li>`;
+      return `<li><span>${clock(time, true)}</span>${info(`${clock(time)}, ${w.text}`, hourInfo(h, i), `${icon(w.icon)}<span class="sr">${w.text}, mehr Infos</span>`)}<span class="sr">Niederschlag</span><b>${percent(h.precipitation_probability[i])}</b></li>`;
     })
     .join("");
   return `<ul class="hours" tabindex="0" aria-label="Nächste 24 Stunden, Niederschlag">${items}</ul>`;
@@ -147,7 +153,12 @@ function daysList(data) {
   const items = d.time
     .map((day, i) => {
       const w = weather(d.weather_code[i]);
-      return `<li><span>${weekday(day)}</span>${icon(w.icon)}<span class="sr">${w.text}</span><span class="range"><span class="low">${deg(d.temperature_2m_min[i])}</span> / ${deg(d.temperature_2m_max[i])}</span></li>`;
+      const lines = [
+        `Tiefstwert ${deg(d.temperature_2m_min[i])}, gefühlt ${deg(d.apparent_temperature_min[i])}`,
+        `Höchstwert ${deg(d.temperature_2m_max[i])}, gefühlt ${deg(d.apparent_temperature_max[i])}`,
+        `Sonne von ${clock(d.sunrise[i])} bis ${clock(d.sunset[i])}`,
+      ];
+      return `<li><span>${weekday(day)}</span>${info(`${longDay(day)}, ${w.text}`, lines, `${icon(w.icon)}<span class="sr">${w.text}, mehr Infos</span>`)}<span class="range"><span class="low">${deg(d.temperature_2m_min[i])}</span> / ${deg(d.temperature_2m_max[i])}</span></li>`;
     })
     .join("");
   return `<ul class="days" aria-label="Nächste 7 Tage">${items}</ul>`;
@@ -200,7 +211,7 @@ function modernTop(data) {
       const i = start + n;
       const w = weather(h.weather_code[i], h.is_day[i]);
       const p = h.precipitation_probability[i];
-      return `<button type="button" tabindex="-1" data-hour="${n}" style="left:${n * SLIDE}px">
+      return `<button type="button" tabindex="-1" data-hour="${n}" data-title="${clock(h.time[i])}, ${w.text}" data-lines="${hourInfo(h, i).filter(Boolean).join("\n")}" style="left:${n * SLIDE}px">
         <span class="when">${n ? clock(h.time[i]) : "JETZT"}</span>${icon(w.icon)}<span class="sr">${w.text}, Niederschlag</span>
         <span class="chance"><i style="height:${5 + (p || 0) * 0.33}px"></i>${percent(p)}</span></button>`;
     })
@@ -244,9 +255,15 @@ function bindModern(root, data) {
     const w = hour ? weather(h.weather_code[i], h.is_day[i]) : weather(c.weather_code, c.is_day);
     section.classList.toggle("is-now", hour === 0);
     $(".modern-date").textContent = `${dayMonth(h.time[i])}, ${weekday(h.time[i]).slice(0, 2).toUpperCase()}`;
-    $(".hero").innerHTML = `${icon(w.icon)}<p>${deg(c.temperature_2m)}</p>`;
-    $(".pair").innerHTML = `<p>${icon("drop")}<span class="sr">Luftfeuchte</span><span>${percent(c.relative_humidity_2m)}</span></p>
-      <p>${icon("umbrella")}<span class="sr">Niederschlag</span><span>${percent(h.precipitation_probability[i])}</span></p>`;
+    const nowLines = [
+      `Temperatur ${deg(c.temperature_2m)}, gefühlt ${deg(c.apparent_temperature)}`,
+      `Bewölkung ${c.cloud_cover}%, Wind ${speed(c.wind_speed_10m)}`,
+    ];
+    $(".hero").innerHTML = `${info(`Jetzt, ${w.text}`, nowLines, `${icon(w.icon)}<span class="sr">${w.text}, mehr Infos</span>`)}<p>${deg(c.temperature_2m)}</p>`;
+    const humidity = "So viel Wasserdampf enthält die Luft, verglichen mit dem Höchstwert bei dieser Temperatur.";
+    const chance = "So wahrscheinlich regnet oder schneit es in dieser Stunde.";
+    $(".pair").innerHTML = `<p>${info("Luftfeuchte", [humidity], `${icon("drop")}<span class="sr">Luftfeuchte, mehr Infos</span>`)}<span>${percent(c.relative_humidity_2m)}</span></p>
+      <p>${info("Niederschlag", [chance], `${icon("umbrella")}<span class="sr">Niederschlag, mehr Infos</span>`)}<span>${percent(h.precipitation_probability[i])}</span></p>`;
     $(".slides div").style.transform = `translateX(${-hour * SLIDE}px)`;
     $(".ticks ul").style.transform = `translateX(${-hour * TICK}px)`;
     slides.forEach((el, k) => el.classList.toggle("on", k === hour));
@@ -265,6 +282,7 @@ function bindModern(root, data) {
   }
 
   $(".ticks").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") return openPopup(hour ? slides[hour] : $(".hero .info"));
     const move = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 6, PageDown: -6, Home: -HOURS, End: HOURS }[e.key];
     if (!move) return;
     e.preventDefault();
@@ -291,7 +309,12 @@ function bindModern(root, data) {
     drag = null;
     if (wasDrag) return;
     const slide = e.target.closest("[data-hour]");
-    if (slide) return select(Number(slide.dataset.hour));
+    if (slide) {
+      const n = Number(slide.dataset.hour);
+      if (n !== hour) select(n);
+      else setTimeout(() => openPopup(slide)); // erst nach dem Klick, sonst schließt er das Fenster wieder
+      return;
+    }
     const box = $(".ticks").getBoundingClientRect();
     if (e.target.closest(".ticks")) select(hour + Math.round((e.clientX - box.left - box.width / 2) / TICK));
   });
@@ -337,9 +360,15 @@ function airPage(data) {
   // Für Kohlenmonoxid gibt es keinen Teilindex: Balken nach dem EU-Grenzwert von 10 mg/m³.
   const index = (key) => (key === "carbon_monoxide" ? (c[key] ?? 0) / 100 : (c[`european_aqi_${key}`] ?? 0));
   const main = AIR.slice(1).reduce((a, b) => (index(b[0]) > index(a[0]) ? b : a));
-  const bars = AIR.map(([key, short], i) => {
+  const bars = AIR.map(([key, short, name, convert, unit, digits], i) => {
     const v = index(key);
-    return `<li style="--i:${i}"><span class="bar"><i class="${v > 40 ? "warn" : ""}" style="height:${Math.min(Math.max(v, 2), 100)}%"></i></span>${short}</li>`;
+    const x = has(c[key]) && convert(c[key]);
+    const lines = [
+      has(c[key]) ? `${nf(x, digits ?? (x < 10 ? 1 : 0))} ${unit}${key === "carbon_monoxide" ? "" : `, Index ${Math.round(v)}`}` : "Keine Daten",
+      AIR_INFO[key],
+    ];
+    const bar = `<span class="bar"><i class="${v > 40 ? "warn" : ""}" style="height:${Math.min(Math.max(v, 2), 100)}%"></i></span>`;
+    return `<li style="--i:${i}">${info(name, lines, `${bar}<span aria-hidden="true">${short}</span><span class="sr">${name}, mehr Infos</span>`)}</li>`;
   }).join("");
   const rows = AIR.map(([key, , name, convert, unit, digits]) =>
     row(name, show(c[key], (v) => {
@@ -351,7 +380,7 @@ function airPage(data) {
     <section class="air-top" aria-label="Europäischer Luftqualitätsindex, niedriger ist besser">
       ${placeTitle()}${WAVES}<p class="aqi">${aqi}</p><p class="aqi-name">${aqiName(aqi)}</p>
     </section>
-    <ul class="bars" aria-hidden="true">${bars}</ul>
+    <ul class="bars" aria-label="Schadstoffe">${bars}</ul>
     <div class="scale" aria-hidden="true"><i style="left:${Math.min(aqi, 100)}%"></i></div>
     <dl class="details">${row("Hauptschadstoff", main[2])}${rows}</dl>${CREDIT_AIR}`;
 }
@@ -387,7 +416,18 @@ const OUTFITS = [
 const FABRICS = { cotton: "Baumwolle", linen: "Leinen", wool: "Wolle", fleece: "Fleece", yarn: "Strick", feathers: "Daunen" };
 const outfit = (feels) => OUTFITS.find((o) => feels >= o.from);
 const fabrics = (list) =>
-  `<span class="fabrics">${list.map((f) => `<span title="${FABRICS[f]}">${icon(f)}<span class="sr">${FABRICS[f]}</span></span>`).join("")}</span>`;
+  `<span class="fabrics">${list
+    .map((f) => info(FABRICS[f], [FABRIC_INFO[f]], `${icon(f)}<span class="sr">${FABRICS[f]}, mehr Infos</span>`))
+    .join("")}</span>`;
+const outfitInfo = (t) => {
+  const o = outfit(t);
+  const names = (list) => list.map((f) => FABRICS[f]).join(", ");
+  return [
+    `Gefühlt ${deg(t)}`,
+    `${o.length}, ${o.weight.toLowerCase()}: ${names(o.fabric)}`,
+    o.coat ? `Jacke, ${o.coat.weight.toLowerCase()}: ${names(o.coat.fabric)}` : "Keine Jacke nötig",
+  ];
+};
 
 function clothesPage(data) {
   const feels = data.current.apparent_temperature;
@@ -395,7 +435,7 @@ function clothesPage(data) {
   const h = data.hourly;
   const start = currentHourIndex(data);
   const item = (label, t) =>
-    `<li><span>${label}</span>${icon(outfit(t).icon.replace("sweater", "sweaterSmall"))}<span class="sr">${outfit(t).top}, gefühlt</span><span>${deg(t)}</span></li>`;
+    `<li><span>${label}</span>${info(outfit(t).top, outfitInfo(t), `${icon(outfit(t).icon.replace("sweater", "sweaterSmall"))}<span class="sr">${outfit(t).top}, mehr Infos</span>`)}<span class="sr">Gefühlt</span><span>${deg(t)}</span></li>`;
   const hours = [1, 2, 3, 4, 5, 6].map((n) => item(clock(h.time[start + n], true), h.apparent_temperature[start + n])).join("");
   const d = data.daily;
   const days = [0, 1, 2]
@@ -406,7 +446,7 @@ function clothesPage(data) {
     .join("");
   return `${stickyBar(dateTime(localNow(data)))}
     <section class="clothes-top" aria-label="Empfehlung">
-      ${placeTitle()}${icon(o.icon, "huge")}<p class="condition">Gefühlt ${deg(feels)}</p>
+      ${placeTitle()}${info(o.top, outfitInfo(feels), `${icon(o.icon, "huge")}<span class="sr">${o.top}, mehr Infos</span>`)}<p class="condition">Gefühlt ${deg(feels)}</p>
     </section>
     <dl class="details tight">
       ${row("Oberteil", `<span class="wrap">${o.top}</span>`)}${row("Länge", o.length)}${row("Dicke", o.weight)}${row("Material", fabrics(o.fabric))}
@@ -431,7 +471,7 @@ function warningsPage(data) {
       ${placeTitle()}
       <p class="warn-count ${list.length ? "some" : ""}">${list.length}</p>
       <p class="warn-word">${list.length === 1 ? "Warnung" : "Warnungen"}</p>
-      ${icon(list.length ? "bell" : "bellCheck")}
+      ${info(list.length ? "Aktive Warnungen" : "Keine aktiven Warnungen", ["GeoSphere Austria warnt in drei Stufen: Gelb ist die niedrigste, Orange die mittlere und Rot die höchste."], `${icon(list.length ? "bell" : "bellCheck")}<span class="sr">Mehr Infos zu den Warnstufen</span>`)}
     </section>
     ${list.length ? `<div class="warn-list">${items}</div>` : `<p class="warn-none"><span>Keine aktiven Warnungen</span><time>${clock(`2000-01-01T${now}`)}</time></p>`}
     ${CREDIT_WARN}`;

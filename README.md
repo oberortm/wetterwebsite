@@ -6,6 +6,7 @@ Statische Website ohne Build-Schritt: `index.html` öffnen oder den Ordner auf e
 - `js/api.js` Abrufe bei Open-Meteo und GeoSphere Austria (kein Schlüssel nötig)
 - `js/radar.js` Radarkarte, `js/map.js` Grenzen und Seen dafür
 - `vendor/jsfive.js` liest das Datenformat der Radarkarte (Lizenzen in `vendor/LICENSES.txt`)
+- `js/info.js` kleine Fenster mit Infos zu den Symbolen
 - `js/icons.js` eigene Icons
 - `js/theme.js` Farbschema
 
