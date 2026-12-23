@@ -166,7 +166,10 @@ function radarPage(data) {
       <div class="radar-time"><div class="radar-ticks" aria-hidden="true">${radar.times.map(() => "<i></i>").join("")}</div>
         <input type="range" min="0" max="${radar.times.length - 1}" value="0" aria-label="Zeitpunkt"></div>
       <p class="radar-now"><span></span><button type="button"></button></p>
-      <ul class="radar-legend" aria-label="Stärke des Niederschlags">${RAIN_STEPS.map(([, color, name]) => `<li><i style="background:${color}"></i>${name}</li>`).join("")}</ul>
+      <ul class="radar-legend" aria-label="Stärke des Niederschlags">${RAIN_STEPS.map(([from, color, name], i) => {
+        const to = RAIN_STEPS[i + 1]?.[0];
+        return `<li>${info(name, [`${to ? `${from} bis ${to}` : `Ab ${from}`} mm Niederschlag pro Stunde`], `<i style="background:${color}"></i>${name}`)}</li>`;
+      }).join("")}</ul>
     </section>${creditRadar()}`;
 }
 
