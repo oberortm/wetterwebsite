@@ -7,6 +7,10 @@ Statische Website ohne Build-Schritt: `index.html` öffnen oder den Ordner auf e
 - `js/icons.js` eigene Icons
 - `js/theme.js` Farbschema
 
+## Änderungen veröffentlichen
+
+Nach jeder Änderung an CSS oder JavaScript in allen drei HTML-Dateien `?v=` um eins erhöhen. Sonst mischt der Browser bis zu zehn Minuten lang alte und neue Dateien, und die Seite bleibt leer.
+
 ## Vor der Veröffentlichung
 
 In `impressum.html` und `datenschutz.html` die gelb markierten Stellen ausfüllen (Name, Wohnort, E-Mail, Hosting-Anbieter).
