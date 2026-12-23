@@ -8,10 +8,16 @@ async function getJson(url) {
   return res.json();
 }
 
-async function cached(url) {
+async function getRadar(url) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(45000), referrerPolicy: "no-referrer" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return decodeRadar(await res.arrayBuffer());
+}
+
+async function cached(url, get = getJson) {
   const hit = cache.get(url);
   if (hit && Date.now() - hit.at < CACHE_MINUTES * 60000) return hit.data;
-  const data = await getJson(url);
+  const data = await get(url);
   cache.set(url, { at: Date.now(), data });
   return data;
 }
@@ -47,6 +53,10 @@ const api = {
   warnings(place) {
     const q = new URLSearchParams({ lon: place.lon, lat: place.lat, lang: "de" });
     return cached(`https://warnungen.zamg.at/wsapp/api/getWarningsForCoords?${q}`);
+  },
+  radar(place) {
+    const q = new URLSearchParams({ parameters: "rr", bbox: radarBox(place).join(","), output_format: "netcdf" });
+    return cached(`https://dataset.api.hub.geosphere.at/v1/grid/forecast/nowcast-v1-15min-1km?${q}`, getRadar);
   },
   async search(name) {
     const q = new URLSearchParams({ name, count: 8, language: "de" });

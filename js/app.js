@@ -567,7 +567,7 @@ const imageSourcePage = () => `${head("Wetterbilder")}
     <button type="submit" class="text-button">Speichern</button></form>${closeBar("bilder")}`;
 
 const faqPage = () => `${head("Häufig gestellte Fragen")}<div class="faq">
-  <details><summary>Woher kommen die Daten?</summary><p>Das Wetter kommt von Open-Meteo, Luftqualität und Pollen von Copernicus und die Warnungen von GeoSphere Austria.</p></details>
+  <details><summary>Woher kommen die Daten?</summary><p>Das Wetter kommt von Open-Meteo, Luftqualität und Pollen von Copernicus und die Warnungen und Radarkarten von GeoSphere Austria.</p></details>
   <details><summary>Was bedeutet die Zahl bei der Luftqualität?</summary><p>Das ist der europäische Luftqualitätsindex. Bis 20 ist die Luft gut, über 80 sehr schlecht. Eine niedrige Zahl ist also besser.</p></details>
   <details><summary>Wie entstehen die Kleidungsvorschläge?</summary><p>Nach festen Regeln aus der gefühlten Temperatur. T steht für den Tag, N für die Nacht.</p></details>
   <details><summary>Was ist ein Wettermodell?</summary><p>Eine Berechnung des Wetters durch einen Wetterdienst. Du kannst es bei jedem Standort über das Regler-Symbol wechseln. „Automatisch“ wählt für den Ort das passendste.</p></details>
@@ -576,11 +576,9 @@ const faqPage = () => `${head("Häufig gestellte Fragen")}<div class="faq">
 
 const aboutPage = () => `${head("Über")}<div class="faq">
   <p>Private Wetterwebsite ohne Werbung und ohne Tracking.</p>
-  <p>Wetter: <a href="https://open-meteo.com/">Open-Meteo.com</a><br>Luft und Pollen: <a href="https://ads.atmosphere.copernicus.eu/">CAMS, Copernicus</a><br>Warnungen: <a href="https://warnungen.zamg.at/">GeoSphere Austria</a><br>Ortssuche: <a href="https://www.geonames.org/">GeoNames</a><br>Schrift: <a href="fonts/INTER-LICENSE.txt">Inter</a></p>
+  <p>Wetter: <a href="https://open-meteo.com/">Open-Meteo.com</a><br>Luft und Pollen: <a href="https://ads.atmosphere.copernicus.eu/">CAMS, Copernicus</a><br>Warnungen und Radar: <a href="https://warnungen.zamg.at/">GeoSphere Austria</a><br>Ortssuche: <a href="https://www.geonames.org/">GeoNames</a><br>Karte: <a href="https://www.naturalearthdata.com/">Natural Earth</a><br>Schrift: <a href="fonts/INTER-LICENSE.txt">Inter</a><br>Radar-Leser: <a href="vendor/LICENSES.txt">jsfive</a></p>
   <p><a href="https://github.com/oberortm/wetterwebsite">Quellcode auf GitHub</a></p>
   <p><a href="impressum.html">Impressum</a><br><a href="datenschutz.html">Datenschutz</a></p></div>${closeBar()}`;
-
-const radarPage = () => `<section class="empty">${placeTitle()}<p>Die Radarkarten sind noch nicht fertig.</p></section>`;
 
 function bindSettings(root, route) {
   root.querySelectorAll("[name=theme], [name=layout]").forEach((el) =>
@@ -740,7 +738,7 @@ const DATA_PAGES = {
   kleidung: ["Kleidungsvorschläge", (p) => api.forecast(p), clothesPage],
   warnungen: ["Wetterwarnungen", (p) => api.warnings(p), warningsPage],
   bilder: ["Wetterbilder", async () => null, imagesPage],
-  radar: ["Radarkarten", async () => null, radarPage],
+  radar: ["Radarkarten", (p) => (inRadar(p) ? api.radar(p) : null), radarPage],
 };
 const STATIC_PAGES = {
   menu: ["Menü", menuPage],
@@ -845,6 +843,7 @@ async function render({ keepScroll = false } = {}) {
     main.replaceChildren(view);
     if (route === "vorhersage" && state.layout === "modern") bindModern(view, data);
     if (route === "bilder") bindImage(view);
+    if (route === "radar") bindRadar(view, data);
     watchHeader(view);
   } catch (err) {
     if (mine !== run || keepScroll) return;
